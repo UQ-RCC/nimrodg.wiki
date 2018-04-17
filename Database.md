@@ -79,6 +79,13 @@ FUNCTION get_run(_exp_id BIGINT, _run_id BIGINT) RETURNS SETOF nimrod_runs;
 FUNCTION get_run(_exp_id BIGINT, _name TEXT) RETURNS SETOF nimrod_runs;
 ```
 
+### get_run_variables
+
+Get the list of variables in a run.
+```sql
+FUNCTION get_run_variables(_run_id BIGINT) RETURNS SETOF TEXT;
+```
+
 ### flag_run
 ```sql
 FUNCTION flag_run(_run_id BIGINT, _flag nimrod_run_flag);
