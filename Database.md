@@ -69,7 +69,8 @@ Add a compiled run JSON dump, returning its row.
 FUNCTION add_compiled_run(_exp_id BIGINT, _name TEXT, _work_dir TEXT, _file_token TEXT, _run JSONB) RETURNS nimrod_runs;
 ```
 
-  * This function is huge, it's in ''ddl-add-compiledrun.sql''
+  * This function is huge, it's in ''ddl-add-compiledrun.sql''.
+  * Set `_file_token` to `NULL` to auto-generate a token.
 
 ### get_run
 
