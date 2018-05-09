@@ -37,6 +37,7 @@
 
 #### Views
 * `nimrod_full_jobs` - Same as the `nimrod_jobs` table except with two additional columns, `var_names`, and `var_values`. Each contains an array of the variable names and values respectively.
+* `nimrod_full_runs` - Same as the `nimrod_runs` table except with an additional column, `tasks_json`, containing a JSON blob (`export_tasks`) of the tasks.
 
 ## Reference
 
