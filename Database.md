@@ -35,6 +35,9 @@
 | ''t_res_*'' | Resource trigger   |
 ```
 
+#### Views
+* `nimrod_full_jobs` - Same as the `nimrod_jobs` table except with two additional columns, `var_names`, and `var_values`. Each contains an array of the variable names and values respectively.
+
 ## Reference
 
 Database Stored Procedure reference. Most of these map directly to the NimrodAPI, and thus are undocumented.
