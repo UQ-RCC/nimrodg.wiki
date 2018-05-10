@@ -37,7 +37,7 @@
 
 #### Views
 * `nimrod_full_jobs` - Same as the `nimrod_jobs` table except with two additional columns, `var_names`, and `var_values`. Each contains an array of the variable names and values respectively.
-* `nimrod_full_runs` - Same as the `nimrod_runs` table except with an additional column, `tasks_json`, containing a JSON blob (`export_tasks`) of the tasks.
+* `nimrod_full_runs` - Same as the `nimrod_runs` table except with two additional columns, `vars_json` and `tasks_json`, containing a JSON array of the variable names (without implicit variables), and a JSON blob (`export_tasks`) of the tasks respectively.
 
 ## Reference
 
@@ -70,7 +70,7 @@ FUNCTION delete_experiment(_name TEXT) RETURNS SETOF VOID;
 
 Add a compiled run JSON dump, returning its row.
 ```sql
-FUNCTION add_compiled_run(_exp_id BIGINT, _name TEXT, _work_dir TEXT, _file_token TEXT, _run JSONB) RETURNS nimrod_runs;
+FUNCTION add_compiled_run(_exp_id BIGINT, _name TEXT, _work_dir TEXT, _file_token TEXT, _run JSONB) RETURNS nimrod_full_runs;
 ```
 
   * This function is huge, it's in ''ddl-add-compiledrun.sql''.
@@ -80,15 +80,8 @@ FUNCTION add_compiled_run(_exp_id BIGINT, _name TEXT, _work_dir TEXT, _file_toke
 
 Lookup a run by its id or name, and the id of its parent experiment.
 ```sql
-FUNCTION get_run(_exp_id BIGINT, _run_id BIGINT) RETURNS SETOF nimrod_runs;
-FUNCTION get_run(_exp_id BIGINT, _name TEXT) RETURNS SETOF nimrod_runs;
-```
-
-### get_run_variables
-
-Get the list of variables in a run.
-```sql
-FUNCTION get_run_variables(_run_id BIGINT) RETURNS SETOF TEXT;
+FUNCTION get_run(_exp_id BIGINT, _run_id BIGINT) RETURNS SETOF nimrod_full_runs;
+FUNCTION get_run(_exp_id BIGINT, _name TEXT) RETURNS SETOF nimrod_full_runs;
 ```
 
 ### flag_run
@@ -100,7 +93,7 @@ FUNCTION flag_run(_run_id BIGINT, _flag nimrod_run_flag);
 Get all the runs for an experiment.
 
 ```sql
-FUNCTION get_experiment_runs(_exp_id BIGINT) RETURNS SETOF nimrod_runs;
+FUNCTION get_experiment_runs(_exp_id BIGINT) RETURNS SETOF nimrod_full_runs;
 ```
 
 ### add_single_job
