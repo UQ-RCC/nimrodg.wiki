@@ -43,6 +43,24 @@
 
 Database Stored Procedure reference. Most of these map directly to the NimrodAPI, and thus are undocumented.
 
+### get_property
+Get a property. Returns NULL if it doesn't exist.
+```sql
+FUNCTION get_property(_key nimrod_config_key) RETURNS TEXT;
+```
+
+### set_property
+
+Set a property. If __\_value__ is NULL or empty, delete it.
+```sql
+FUNCTION set_property(_key nimrod_config_key, _value TEXT) RETURNS TEXT;
+```
+
+### get_properties
+```sql
+FUNCTION get_properties() RETURNS SETOF nimrod_config;
+```
+
 ### add_experiment
 
 Add an experiment and return its row.
