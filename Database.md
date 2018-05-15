@@ -180,14 +180,14 @@ Add a root resource with the given configuration.
 
 This will throw if `_typename` is not a valid type.
 ```sql
-FUNCTION add_root_resource(_name TEXT, _typename TEXT, _config JSONB) RETURNS nimrod_resource_storage;
+FUNCTION add_root_resource(_name TEXT, _typename TEXT, _config JSONB, _amqp_uri nimrod_uri, _tx_uri nimrod_uri) RETURNS nimrod_resource_storage_root;
 ```
 
 ### add_child_resource
 Add a child resource with the given configuration.
 
 ```sql
-FUNCTION add_child_resource(_name TEXT, _parent BIGINT, _config JSONB) RETURNS nimrod_resource_storage;
+FUNCTION add_child_resource(_name TEXT, _parent BIGINT, _config JSONB, _tx_uri nimrod_uri) RETURNS nimrod_resource_storage;
 ```
 
 ### resolve_resource
@@ -208,7 +208,7 @@ FUNCTION get_parent_resource(_id BIGINT) RETURNS SETOF nimrod_resource_storage;
 
 ### get_root_resource
 ```sql
-FUNCTION get_root_resource(_id BIGINT) RETURNS SETOF nimrod_resource_storage;
+FUNCTION get_root_resource(_id BIGINT) RETURNS SETOF nimrod_resource_storage_root;
 ```
 
 ### walk_resource_to_root
@@ -217,12 +217,7 @@ FUNCTION walk_resource_to_root(_id BIGINT) RETURNS SETOF nimrod_resource_storage
 ```
 ### get_root_resources
 ```sql
-FUNCTION get_root_resources() RETURNS SETOF nimrod_resource_storage;
-```
-
-### get_resource_type
-```sql
-FUNCTION get_resource_type(_id BIGINT) RETURNS SETOF nimrod_resource_types;
+FUNCTION get_root_resources() RETURNS SETOF nimrod_resource_storage_root;
 ```
 
 ### get_assigned_resources
