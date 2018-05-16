@@ -38,10 +38,29 @@
 #### Views
 * `nimrod_full_jobs` - Same as the `nimrod_jobs` table except with two additional columns, `var_names`, and `var_values`. Each contains an array of the variable names and values respectively.
 * `nimrod_full_runs` - Same as the `nimrod_runs` table except with two additional columns, `vars_json` and `tasks_json`, containing a JSON array of the variable names (without implicit variables), and a JSON blob (`export_tasks`) of the tasks respectively.
+* `nimrod_resource_storage_root` - Same as the `nimrod_resource_storage` table except it only contains root resources (`parent IS NULL`) and contains the additional columns:
+  * `type_name`, `type_class`, `amqp_uri`, `amqp_cert_path`, `amqp_no_verify_peer`, `amqp_no_verify_host`
 
 ## Reference
 
 Database Stored Procedure reference. Most of these map directly to the NimrodAPI, and thus are undocumented.
+
+### update_config
+
+Insert/Update configuration. Any field set to NULL will use the old value.
+
+Only the row with id = 1 is updated. It is created if it doesn't exist.
+
+```sql
+FUNCTION update_config(_work_dir TEXT, _amqp_uri nimrod_uri, _amqp_routing_key TEXT, _tx_uri nimrod_uri) RETURNS nimrod_config;
+```
+
+### get_copnfig
+
+Get the global configuration. This will throw if setup hasn't been run.
+```sql
+FUNCTION get_config() RETURNS nimrod_config;
+```
 
 ### get_property
 Get a property. Returns NULL if it doesn't exist.
