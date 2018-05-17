@@ -303,6 +303,18 @@ Remove capabilities from a resource.
 FUNCTION remove_resource_caps(_res_id BIGINT, _run_id BIGINT) RETURNS VOID;
 ```
 
+### resolve_resource_txuri
+
+```sql
+FUNCTION resolve_resource_txuri(_id BIGINT) RETURNS nimrod_uri;
+```
+
+### resolve_resource_amqpuri
+
+```sql
+FUNCTION resolve_resource_amqpuri(_id BIGINT) RETURNS nimrod_uri;
+```
+
 ### get_agent_information
 
 ```sql
