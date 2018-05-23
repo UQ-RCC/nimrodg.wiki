@@ -212,6 +212,11 @@ FUNCTION resolve_resource(_parent BIGINT, _path nimrod_path) RETURNS SETOF nimro
 FUNCTION resolve_resource(_path nimrod_path) RETURNS SETOF nimrod_resource_storage;
 ```
 
+### get_root_resource
+```sql
+FUNCTION get_root_resource(_name TEXT) RETURNS SETOF nimrod_resource_storage_root;
+```
+
 ### get_child_resources
 ```sql
 FUNCTION get_child_resources(_parent BIGINT) RETURNS SETOF nimrod_resource_storage;
