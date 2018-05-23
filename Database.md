@@ -36,7 +36,10 @@
 ```
 
 #### Views
-* `nimrod_full_jobs` - Same as the `nimrod_jobs` table except with two additional columns, `var_names`, and `var_values`. Each contains an array of the variable names and values respectively.
+* `nimrod_full_jobs` - Same as the `nimrod_jobs` table except with three additional columns containing:
+  - `status`, the derived job status.
+  - `var_names`, an array of the variable names.
+  - `var_values`, an array of the variable values.
 * `nimrod_full_runs` - Same as the `nimrod_runs` table except with two additional columns, `vars_json` and `tasks_json`, containing a JSON array of the variable names (without implicit variables), and a JSON blob (`export_tasks`) of the tasks respectively.
 * `nimrod_resource_storage_root` - Same as the `nimrod_resource_storage` table except it only contains root resources (`parent IS NULL`) and contains the additional columns:
   * `type_name`, `type_class`, `amqp_uri`, `amqp_cert_path`, `amqp_no_verify_peer`, `amqp_no_verify_host`
@@ -150,12 +153,6 @@ FUNCTION add_single_job(_run_id BIGINT, _vars TEXT[], _values TEXT[])
 FUNCTION get_job_status(_job_id BIGINT) RETURNS nimrod_job_status;
 ```
 
-### get_jobs_with_status
-
-```sql
-FUNCTION get_jobs_with_status(_run_id BIGINT, _status nimrod_job_status) RETURNS SETOF nimrod_jobs;
-FUNCTION get_jobs_with_status(_run_id BIGINT, _status1 nimrod_job_status, _status2 nimrod_job_status) RETURNS SETOF nimrod_jobs;
-```
 ### create_job_attempt
 
 Create a job attempt.
