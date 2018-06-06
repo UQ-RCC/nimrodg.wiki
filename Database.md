@@ -43,6 +43,7 @@
 * `nimrod_full_runs` - Same as the `nimrod_runs` table except with two additional columns, `vars_json` and `tasks_json`, containing a JSON array of the variable names (without implicit variables), and a JSON blob (`export_tasks`) of the tasks respectively.
 * `nimrod_resource_storage_root` - Same as the `nimrod_resource_storage` table except it only contains root resources (`parent IS NULL`) and contains the additional columns:
   * `type_name`, `type_class`, `amqp_uri`, `amqp_cert_path`, `amqp_no_verify_peer`, `amqp_no_verify_host`
+* `nimrod_mapped_agents` - A combination of the `nimrod_agent_definitions` and `nimrod_agent_posix_mappings` tables.
 
 ## Reference
 
@@ -184,6 +185,12 @@ FUNCTION get_job_attempts(_job_id BIGINT) RETURNS SETOF nimrod_job_attempts;
 ```sql
 FUNCTION get_job_attempt(_att_id BIGINT) RETURNS SETOF nimrod_job_attempts;
 ```
+
+### filter_jobs
+```sql
+FUNCTION filter_jobs(_run_id BIGINT, _status nimrod_job_status[], _start BIGINT, _limit BIGINT) RETURNS SETOF nimrod_full_jobs;
+```
+
 ### get_resource_type_info
 
 ```sql
