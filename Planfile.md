@@ -129,17 +129,12 @@ endtask
 ```
   * _name_ - The name of the task. Must be one of the following:
 
-```
-^ Name           ^ Context  ^ Required ^
+| Name           | Context  | Required |
+| -------------- | -------- | -------- |
 | main           | Node     | Yes      |
-| rootstart      | Root     | No       |
-| rootfinish     | Root     | No       |
 | nodestart      | Node     | No       |
-```
 
   * _main_ - The main attraction! Run by the agents, once per job.
-  * _rootstart_ - Run once on the root machine when the experiment is started. No other tasks will be scheduled or started while _rootstart_ is active. Useful for preparing input data (e.g. compressing into an archive).
-  * _rootfinish_ - Run once on the root machine when all instances of _main_ have finished, successfully or not.
   * _nodestart_ - Run once per logical "resource" before any _main_ tasks are executed on the resource. In cluster-based environments, this may only run once. In cloud-based environments, it may be run on each spawned VM.
 
 ### Task Commands
@@ -257,221 +252,15 @@ lpexec <path> [<arg0> [<arg1> [...]]]
 
 For each variable declaration, an environment variable with be created with the name of the variable. In addition, the Nimrod/G agent exposes some other predefined environment variables for use at your leisure.
 
-```
-^ Variable         ^ Description                                                ^ Parameter     ^ Example ^
+| Variable         | Description                                                | Parameter     | Example                              |
+| ---------------- | ---------------------------------------------------------- | ------------- | ------------------------------------ |
 | NIMROD_EXPNAME   | The name of the current experiment.                        |               | exp1                                 |
 | NIMROD_RUNNAME   | The name of the current run.                               |               | run1                                 |
 | NIMROD_JOBPATH   | The Nimrod path of the current job.                        |               | exp1/run1                            |
 | NIMROD_JOBUUID   | The UUID of the current job attempt.                       |               | 96c0e1fa-866e-40dd-b948-39cd833640cc |
-| NIMROD_JOBINDEX  | The index of the job. Starts at 1.                         | **$jobindex** | 1                                    |
-| :::              | :::                                                        | **$jobname**  | :::                                  |
+| NIMROD_JOBINDEX  | The index of the job. Starts at 1.                         | `$jobindex`   | 1                                    |
 | NIMROD_AUTHTOKEN | The authentication token for the file server.              |               | YXNkZmFzZA==                         |
-| NIMROD_VAR__x_   | The value of the variable (parameter) with the name _x_.   | **$x**        | value-x-0                            |
-| NIMROD_VAR__y_   | The value of the variable (parameter) with the name _y_.   | **$y**        | value-y-0                            |
-```
-
-## Compatibility
-
-The old Nimrod had two types of files, _planfiles_, and _runfiles_.
-
-  * _Parameters_ are the traditional `parameter x range from 0 to 5 step 1`-type statements.
-  * _Variables_ are the syntax used by the old runfiles, `variable x index 0 list "0" "1" "2" "3" "4" "5"`.
+| NIMROD_VAR\__x_   | The value of the variable (parameter) with the name `x`.   | `$x`          | value-x-0                            |
+| NIMROD_VAR\__y_   | The value of the variable (parameter) with the name `y`.   | `$y`          | value-y-0                            |
 
 
-Think of a _variable statement_ as a processed _parameter statement_:
-Below are examples of equivalent parameter and variable statements.
-```
-parameter x integer range from 0 to 5 step 5
-variable x index 0 list "0" "1" "2" "3" "4" "5"
-```
-
-High-level structures of the old files are as follows:
-
-**Planfile:**
-
-```
-parameter <name> <domain>
-...
-parameter <name> <domain>
-
-task <name>
-	<command>
-	<command>
-	...
-	...
-	<command>
-endtask
-```
-
-**Runfile:**
-```
-variable <name> index <index> list "<value>" ["<value>" ["<value>" [...]]]
-...
-variable <name> index <index> list "<value>" ["<value>" ["<value>" [...]]]
-
-// Job declarations
-jobs
-	<jobindex> <var0_value_index> [<var1_value_index> [<var2_value_index> [...]]]
-	<jobindex> <var0_value_index> [<var1_value_index> [<var2_value_index> [...]]]
-	...
-	...
-	<jobindex> <var0_value_index> [<var1_value_index> [<var2_value_index> [...]]]
-endjobs
-
-task <name>
-	<command>
-	<command>
-	...
-	...
-	<command>
-endtask
-```
-
-
-The new Nimrod has done away with that and uses a slightly modified file.
-
-Both variable and parameter statements can be mixed, and are no longer mutually exclusive. This is due to them being essentially the same thing. The primary difference is the `index` specification in a variable and the explicit list of jobs.
-
-The way this is handled:
-  * Variables are processed first.
-    * Variables must have consecutive indices, starting at 0. The statements themselves may be out of order or mixed with parameter statements.
-    * There may not be any two variables with the same index.
-  * Each entry in the jobs table (if any) will reference a variable and the corresponding value.
-  * If and only if the variable statements and job indices are valid, are parameter statements processed.
-  * The parameter domains are expanded and jobs created.
-    * If any jobs were specified initially, each will be duplicated with the cartesian product of all the parameters.
-
-### Syntactic Changes
-
-#### Semicolon Normalisation
-
-In order to keep syntactic consistency, parameter and variable statements are no longer allowed to end with semicolons. They are newline-separated.
-
-#### Removal of the substitute command
-
-The old Nimrod allowed substitutions in a so-called _skeleton file_. Substitutions in this file would be replaced with the values of their corresponding variable at execution time.
-
-This functionality was removed in the new version due to the inherit complexity of such an apparently-simple operation - there are too many ways for this to go wrong:
-  * What if the user tries to substitute a binary file?
-  * A multi-terabyte file?
-    * Do I stream the file in chunks? This adds complexity such as if a substitution is at the end of a chunk.
-    * Inefficient for small files.
-  * A small-file?
-    * Load the entire file into memory and operate there.
-    * Won't work for large files.
-  * A file with specific escaping requirements?
-    * Think SQL injection, etc.
-
-This is now the user's responsibility to tailor any substitutions to the specific experiment. It is strongly recommended to use a specific tool such as `sed` or `awk`, as they can do a much better job than I can.
-
-#### Execution Changes
-The previous syntax used for execution is no longer value due to architectural changes of Nimrod.
-Thus, `execute:node` and `execute:root` are no longer recognised by the parser.
-
-#### Merging of Planfiles and Runfiles
-
-The old Nimrod had two types of files, _planfiles_, and _runfiles_.
-
-A planfile had _parameter_ statements of the form:
-```
-parameter x integer range from 0 to 5 step 5
-parameter y integer range from 0 to 5 step 5
-```
-
-Planfiles were processed into runfiles, which contained _variable_ statements and a list of jobs of the form:
-```
-variable x list "0" "1" "2" "3" "4" "5"
-variable y list "0" "1" "2" "3" "4" "5"
-
-jobs
-    0001 0 0
-    0002 0 1
-endjobs
-```
-
-A runfile can be thought of as a compiled planfile.
-
-This distinction has been removed, there is now only one type of file.
-Planfiles can now contain _variable_ statements as well as _parameter_ statements and a job list.
-
-The way this is handled:
-  * Variables are processed first.
-    * Variables must have consecutive indices, starting at 1. The statements themselves may be out of order or mixed with parameter statements.
-    * There may not be any two variables with the same index.
-    * Each entry in the jobs table (if any) will reference a variable and the corresponding value.
-  * If and only if the variable statements and job indices are valid, are parameter statements processed.
-    * The domain of each parameter is expanded - the parameter is now virtually a variable.
-    * Each parameter will be assigned an index starting from the next available index after the variables.
-      * If the last variable has index `n`, the first parameter will have index `n+1`.
-    * For each job listed, new jobs will be created with the cartesian product of the all the parameters appended to the index list.
-
-### Runfile Reference
-
-The basic structure of a Runfile is as follows:
-```
-// Variable declarations
-variable <name> index <index> list "<value>" ["<value>" ["<value>" [...]]]
-variable <name> index <index> list "<value>" ["<value>" ["<value>" [...]]]
-...
-...
-variable <name> index <index> list "<value>" ["<value>" ["<value>" [...]]];
-
-// Job declarations
-jobs
-	<jobindex> <var0_value_index> [<var1_value_index> [<var2_value_index> [...]]]
-	<jobindex> <var0_value_index> [<var1_value_index> [<var2_value_index> [...]]]
-	...
-	...
-	<jobindex> <var0_value_index> [<var1_value_index> [<var2_value_index> [...]]]
-endjobs
-
-// Task declarations - only "main" is required.
-task main
-	<command>
-	<command>
-	...
-	...
-	<command>
-endtask
-```
-
-#### Variable Declaration
-```
-variable <name> index <index> list <value> [<value> [<value> [...]]]
-```
-
-  * _name_ - The name of the variable. C-like identifier. Must be unique. Regex: `[a-zA-Z_][a-ZA-Z_0-9]*`
-  * _index_ - The index of the variable. Unsigned integer. Must be unique.
-    * Variables may be declared out-of-order, provided there are no duplicate indices or sequence gaps. Starts at 0.
-  * _value_ - A possible value for this variable. All values must be quoted.
-
-
-#### Job Declaration
-```
-<jobindex> <var0_value_index> [<var1_value_index> [<var2_value_index> [...]]]
-```
-
-  * _jobindex_ - The index of the job. Unsigned integer. Must be unique. Starts at 1.
-    * Jobs may be declared out-of-order, provided there are no duplicate indices or sequence gaps. 
-    * This is mapped to the _NIMROD_JOBINDEX_ environment variable.
-  * _var{n}__value__index_ - The index into the value list for the variable at index _n_.
-
-#### Simple Example
-```
-variable x index 0 list "0" "1"
-variable y index 1 list "0" "5"
-jobs
-	0001 0 0
-	0002 1 0
-	0003 0 1
-	0004 1 1
-endjobs
-task main
-	onerror fail
-	copy somefile.txt node:.
-	exec bash ./script.sh "some file.txt" ${NIMRODG_VAR_x} "${NIMRODG_VAR_y}"
-	// Could alternatively use if only *nix resources assigned.
-	// shexec ./script.sh "some file.txt" ${NIMRODG_VAR_x} ${NIMRODG_VAR_y}
-	copy node:results.${NIMRODG_JOBINDEX} .
-endtask
-```
