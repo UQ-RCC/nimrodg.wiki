@@ -75,6 +75,7 @@ There are three types of commands that Nimrod/G understands: **onerror**, **copy
 :WARNING: These are NOT the same as the commands listed in [[.:formats:task-format|Task Formats]]. The task commands are _compiled_ into these commands.
 
   * **onerror** commands instruct the agent about what to do if a subsequent command fails.
+  * **redirect** commands configure `stdout`/`stderr` redirection for subsequent commands.
   * **copy** commands copy a file.
   * **exec** commands execute a program or the shell.
 
@@ -90,19 +91,13 @@ The Nimrod API uses denormalised for most of its operations.
 :TODO: Currently the wire-format for an agent payload has the commands in denormalised form. This should be changed to normalised form to simplify the (de)serialisation code.
 
 ### onerror
-```
-onerror <action>
-```
+
 Instruct the agent about what to do if a subsequent command fails.
 
-  * `action` should be either _fail_, or _ignore_.
-    * What these do are self-explanatory.
-
 #### Normalised Form
-```
-^ Index ^ Argument ^ Allowed Values        ^ Substitutions Allowed? ^
-|     0 | action   | %%^(fail|ignore)$%%   | No                     |
-```
+| Index | Argument | Allowed Values        | Substitutions Allowed? |
+| ----- | -------- | --------------------- | ---------------------- |
+|     0 | action   | `^(fail|ignore)$`     | No                     |
 
 #### Denormalised JSON
 ```json
@@ -112,10 +107,33 @@ Instruct the agent about what to do if a subsequent command fails.
 }
 ```
 
+### redirect
+
+#### Normalised Form
+Tell the agent what to do with subsequent command's `stdout`/`stderr`.
+
+| Index | Argument | Allowed Values        | Substitutions Allowed? |
+| ----- | -------- | --------------------- | ---------------------- |
+|     0 | stream   | `^(stdout|stderr)$`   | No                     |
+|     1 | append   | `^(true|false)$`      | No                     |
+|     2 | file     | -                     | Yes                    |
+
+* If _file_ is an empty string, the stream is ignored.
+
+#### Denormalised JSON
+```json
+{
+	"type": "redirect",
+	"stream": "stdout",
+	"append": false,
+	"file": {
+		"text": "/dev/null",
+		"substitutions": []
+	}
+}
+```
+
 ### copy
-```
-copy <source_context> <source_path> <destination_context> <destination>
-```
 
 Command the agent to copy a file.
 
@@ -125,13 +143,13 @@ Command the agent to copy a file.
   * `destination_path` A UNIX-style path representing the destination of the file on the destination context.
 
 #### Normalised Form
-```
-^ Index ^ Argument            ^ Allowed Values     ^ Substitutions Allowed? ^
-|     0 | source_context      | %%^(root|node)$%%  | No                      |
-|     1 | source_path         | -                  | Yes                     |
-|     2 | destination_context | %%^(root|node)$%%  | No                      |
-|     3 | destination_path    | -                  | Yes                     |
-```
+| Index | Argument            | Allowed Values   | Substitutions Allowed? | 
+| ----- | ------------------- | ---------------- | ---------------------- |
+|     0 | source_context      | `^(root|node)$`  | No                     |
+|     1 | source_path         | -                | Yes                    |
+|     2 | destination_context | `^(root|node)$`  | No                     |
+|     3 | destination_path    | -                | Yes                    |
+
 #### Denormalised JSON
 ```json
 {
@@ -150,34 +168,30 @@ Command the agent to copy a file.
 ```
 
 ### exec
-```
-copy <search_path> <program> [<arguments> [<arguments> [...]]]
-```
 
 Command the agent to copy a file.
 
   * `search_path` When searching for the program, should the system's PATH be used? It should either be _true_, or _false_.
   * `program` A UNIX-style path representing the location of the program/script to execute.
-    * If this is an empty string, this is assumed to be a shell command.
+	* If this is an empty string, this is assumed to be a shell command.
   * `arguments` A list of arguments to be passed to `program`, including ''argv[0]''
 
 #### Remarks
-    * If `program` is empty, `arguments` is expected to be of size 1 and to contain the command line to pass to the shell. `search_path` should be _false_.
+  * If `program` is empty, `arguments` is expected to be of size 1 and to contain the command line to pass to the shell. `search_path` should be _false_.
 
 #### Normalised Form
-```
-^ Index ^ Argument    ^ Allowed Values     ^ Substitutions Allowed? ^
-|     0 | search_path | %%^(true|false)$%% | No                      |
-|     1 | program     | -                  | No                      |
-|     2 | arguments   | -                  | Yes                     |
-```
+| Index | Argument    | Allowed Values     | Substitutions Allowed? |
+| ----- | ----------- | ------------------ | ---------------------- |
+|     0 | search_path | `^(true|false)$`   | No                     |
+|     1 | program     | -                  | No                     |
+|     2 | arguments   | -                  | Yes                    |
 
 #### Denormalised JSON
 ```json
 {
 	"type": "exec",
 	"program": "python",
-	"search_path": 1,
+	"search_path": true,
 	"arguments": [
 		{
 			"text": "python",
@@ -213,11 +227,10 @@ Argument:
 ```
 
 Substitutions:
-```
-^ Index ^ Name ^ Start ^ End ^ Relative ^
+| Index | Name  | Start | End | Relative |
+| ----- | ----- | ----- | --- | -------- |
 | 0     | x     | 7     | 9   | 7        |
 | 1     | y     | 11    | 15  | 2        |
-```
 
 #### Example 2
 Argument:
@@ -226,11 +239,11 @@ Argument:
 ```
 
 Substitutions:
-```
-^ Index ^ Name ^ Start ^ End ^ Relative ^
+| Index | Name  | Start | End | Relative |
+| ----- | ----- | ----- | --- | -------- |
 | 0     | x     | 0     | 2   | 0        |
 | 1     | y     | 4     | 8   | 2        |
-```
+
 #### Example 3
 Argument:
 ```c
@@ -238,11 +251,11 @@ Argument:
 ```
 
 Substitutions:
-```
-^ Index ^ Name ^ Start ^ End ^ Relative ^
+| Index | Name  | Start | End | Relative |
+| ----- | ----- | ----- | --- | -------- |
 | 0     | x     | 7     | 9   | 7        |
 | 1     | y     | 11    | 15  | 2        |
-```
+
 ## Resource
 
 A resource is a logical representation of a endpoint that is capable of running jobs.
@@ -259,11 +272,11 @@ In layman's terms, they _make it go_.
 An actuator controls a top-level (root) resource, and any of its children.
 
   * An actuator's job is to:
-    * Open a channel to the resource allowing the Master to schedule Agents on it.
-    * Spawn agents on a given resource node.
-      * An actuator is only responsible for its owned root resource and any of its children. Agent spawning is expected to fail if the requested resource node is from a different root.
-    * Clean up the resource upon termination.
-      * Although the agents will attempt to clean as part of their exit process, this may not be possible due to premature forced termination. It is expected that the actuator attempt to clean any mess left behind.
+	* Open a channel to the resource allowing the Master to schedule Agents on it.
+	* Spawn agents on a given resource node.
+	  * An actuator is only responsible for its owned root resource and any of its children. Agent spawning is expected to fail if the requested resource node is from a different root.
+	* Clean up the resource upon termination.
+	  * Although the agents will attempt to clean as part of their exit process, this may not be possible due to premature forced termination. It is expected that the actuator attempt to clean any mess left behind.
   * Actuators do NOT run on the resource itself, they run as part of the master process and are expected to remotely control the resource (such as via SSH).
 
 

@@ -139,6 +139,28 @@ endtask
 
 ### Task Commands
 
+#### On Error
+Set the agent's on-error behaviour for subsequent commands.
+```
+onerror <fail|ignore>
+```
+
+##### Parameters
+  * _fail_ - Fail the job.
+  * _ignore_ - Ignore the execution failure and continue. This is best used for unimportant commands.
+
+#### Redirect
+Configure `stdout`/`stderr` redirection for subsequent commands.
+```
+redirect stdout|stderr off
+redirect stdout|stderr default
+redirect stdout|stderr [append] to <file>
+```
+
+##### Parameters
+  * _file_ - A literal that contains the path of the file to write to.
+    * Paths are relative to the run's assigned working directory.
+
 #### Copy
 Copy a file from the specified source to the specified destination.
 ```
@@ -157,17 +179,6 @@ copy [<context>:]<source> [<context>:]<destination>
 ##### Example
 * `copy root:wing_test.zip .`
 * `copy ${aircraft_model}-results.txt root:./results`
-
-#### On Error
-Set the agent's on-error behaviour for subsequent commands.
-```
-onerror <fail|ignore>
-```
-
-##### Parameters
-  * _fail_ - Fail the job.
-  * _ignore_ - Ignore the execution failure and continue. This is best used for unimportant commands.
-
 
 #### Execute
 Execute a command on the assigned resource node.
