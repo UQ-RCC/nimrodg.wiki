@@ -153,7 +153,6 @@ onerror <fail|ignore>
 Configure `stdout`/`stderr` redirection for subsequent commands.
 ```
 redirect stdout|stderr off
-redirect stdout|stderr default
 redirect stdout|stderr [append] to <file>
 ```
 
