@@ -39,11 +39,14 @@ Parameters define lists of values, constant single values or dynamic values (of 
 
 The syntax for parameter lines in the plan file is:
 ```
-parameter <name> <type> <domain>
+parameter <name> [label <label>] [<type> <domain>]
 ```
   * **name** - The name of the parameter, must be unique.
+  * **label** - Not used, provided for syntactic compatibility with old Nimrod.
   * **type** - The type of the parameter, must be one of `{float, integer, text, files}`
-    * Types are only skin-deep, their validity is not actually enforced by Nimrod, they are only used to expand the given domain into a list of values.
+    * Types are only skin-deep, their validity is not actually enforced by Nimrod, they are only used to expand the given domain into a list of values. If not type is specified,
+    this parameter has no values.
+  * **domain** - See below.
 
 ## Domains
 

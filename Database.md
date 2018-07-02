@@ -137,16 +137,15 @@ Get all the runs for an experiment.
 FUNCTION get_experiment_runs(_exp_id BIGINT) RETURNS SETOF nimrod_full_runs;
 ```
 
-### add_single_job
-Create a new job with the given values, such that run variable
-with the name ''_vars[i]'' has the value ''_values[i]''.
+### add_multiple_jobs
+Add a batch of jobs to the given run, such for each `_values[i]`, a job
+will be added such that `vars[j]` has the value `_values[i][j]`.
 
 ```sql
-FUNCTION add_single_job(_run_id BIGINT, _vars TEXT[], _values TEXT[])
+FUNCTION add_multiple_jobs(_run_id BIGINT, _vars TEXT[], _values TEXT[][]) RETURNS SETOF nimrod_full_jobs
 ```
 
-  * This is helper intended to simplify use by Nimrod/K.
-  * Any NULL values will be coalesced to %%''%%.
+  * Any `NULL` values will be coalesced to `''`.
 
 ### get_job_status
 
