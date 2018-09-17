@@ -1,0 +1,27 @@
+# Nimrod/G Portal API
+
+- `getexperiments`
+  - `nimrod portalapi getexperiments`
+- `getresources`
+  - `nimrod portalapi getresources`
+- `addexperiment`
+  - `nimrod portalapi addexperiment <expname>`
+  - Pass the planfile to `stdin`
+- `addjobs`
+  - `nimrod portalapi addjobs <expname>`
+  - Pass the JSON configuration into `stdin`
+- `deleteexperiment`
+  - `nimrod portalapi deleteexperiment <expname>`
+- `addresource`
+  - `nimrod portalapi addresource <root-name> <type> [<amqpUri> [<amqpCert> [<amqpNoVerifyPeer> [<amqpNoVerifyHost> [<txUri> [<txCert> [<txNoVerifyPeer> [<txNoVerifyHost>]]]]]]]]`
+  - Pass the configuration JSON into `stdin`
+- `deleteresource`
+  - `nimrod portalapi deleteresource <root-name>`
+- `master`
+  - Just use `nimrod master`
+- `assign`
+  - `nimrod portalapi assign <resource> <exp>`
+- `unassign`
+  - `nimrod portalapi unassign <resource> <exp>`
+- `getassignments`
+  - `nimrod portalapi getassignments <exp>`
