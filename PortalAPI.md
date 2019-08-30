@@ -25,3 +25,6 @@
   - `nimrod portalapi unassign <resource> <exp>`
 - `getassignments`
   - `nimrod portalapi getassignments <exp>`
+- `compile`
+  - `nimrod portalapi compile`
+  - Pass the planfile to stdin
