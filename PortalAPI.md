@@ -28,3 +28,5 @@
 - `compile`
   - `nimrod portalapi compile`
   - Pass the planfile to stdin
+- `getresourceagents`
+  - `nimrod portalapi getresourceagents <resource>`
