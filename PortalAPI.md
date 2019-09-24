@@ -31,7 +31,7 @@
 - `getresourceagents`
   - `nimrod portalapi getresourceagents <resource>`
 - `getprocess`
-  - `nimrod portalapi getprocess [pid0 [pid1 [pid2...]]]`
+  - `nimrod portalapi checkprocess [pid0 [pid1 [pid2...]]]`
 ```bash
 $ nimrod portalapi checkprocess 1 352 570 879584
 pid,alive
