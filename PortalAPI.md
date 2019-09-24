@@ -30,3 +30,14 @@
   - Pass the planfile to stdin
 - `getresourceagents`
   - `nimrod portalapi getresourceagents <resource>`
+- `getprocess`
+  - `nimrod portalapi getprocess [pid0 [pid1 [pid2...]]]`
+```bash
+$ nimrod portalapi checkprocess 1 352 570 879584
+pid,alive
+1,1
+352,1
+570,1
+879584,0
+
+```
