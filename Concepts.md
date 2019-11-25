@@ -50,20 +50,9 @@ Experiments are a top-level primitive. They are a logical grouping of _runs_.
 
 Each experiment has its own working directory and is identified by a unique name, which is a Identifier.
 
+Experiments are logical groupings of _jobs_.
 
-
-## Run
-
-Runs are directly beneath experiments - one experiment can have multiple runs.
-
-Runs are logical groupings of _jobs_.
-
-Each run is uniquely identified by an Identifier and has its own working directory, which is a subdirectory of parent experiment's.
-
-
-A run is considered _complete_ iff
 ## Job
-## Job Variable
 ## Variable
 ## Tasks
 ## Commands
