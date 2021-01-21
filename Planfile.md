@@ -5,10 +5,10 @@ Nimrod/G uses a simple declarative language to describe the experiments. This de
 
 ```
 parameter aircraft_model files select anyof "A3??.dat" "737-*.dat"
-parameter AoA label "Angle of attack" float range from -45 to 45 step 2.5
+parameter AoA float range from -45 to 45 step 2.5
 parameter winglets text select anyof "none" "fence" "blended" "raked"
 parameter airspeed integer range from 50 to 600 step 50
-parameter turbulence label "Normalized Reynolds" float random from 1 to 2
+parameter turbulence float random from 1 to 2
 
 task main
 	copy root:${aircraft_model} node:.
