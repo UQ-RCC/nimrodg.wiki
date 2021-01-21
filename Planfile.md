@@ -267,11 +267,8 @@ For each variable declaration, an environment variable with be created with the 
 | Variable         | Description                                                | Parameter     | Example                              |
 | ---------------- | ---------------------------------------------------------- | ------------- | ------------------------------------ |
 | NIMROD_EXPNAME   | The name of the current experiment.                        |               | exp1                                 |
-| NIMROD_RUNNAME   | The name of the current run.                               |               | run1                                 |
-| NIMROD_JOBPATH   | The Nimrod path of the current job.                        |               | exp1/run1                            |
 | NIMROD_JOBUUID   | The UUID of the current job attempt.                       |               | 96c0e1fa-866e-40dd-b948-39cd833640cc |
 | NIMROD_JOBINDEX  | The index of the job. Starts at 1.                         | `$jobindex`   | 1                                    |
-| NIMROD_AUTHTOKEN | The authentication token for the file server.              |               | YXNkZmFzZA==                         |
 | NIMROD_VAR\__x_   | The value of the variable (parameter) with the name `x`.   | `$x`          | value-x-0                            |
 | NIMROD_VAR\__y_   | The value of the variable (parameter) with the name `y`.   | `$y`          | value-y-0                            |
 
