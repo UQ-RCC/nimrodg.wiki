@@ -175,8 +175,8 @@ copy [<context>:]<source> [<context>:]<destination>
       * Paths are relative to the run's assigned working directory.
     * _node_ denotes the agent currently executing the job.
       * Paths are relative to the job's temporary working directory.
-  * _source_ - A literal containing the path to the source file/directory. Don't be stupid, use POSIX path separators ('/').
-  * _destination_ - A literal containing the path to the destination file/directory. Don't be stupid, use POSIX path separators ('/').
+  * _source_ - A literal containing the path to the source file/directory. Use POSIX path separators ('/').
+  * _destination_ - A literal containing the path to the destination file/directory. Use POSIX path separators ('/').
 
 ##### Example
 * `copy root:wing_test.zip .`
@@ -209,7 +209,6 @@ shexec <command>
   * _command_ - The command line to execute. This is passed directly to the system's default shell.
 
 ##### WARNING
-Because you probably didn't read the above, here's your warning.
 
 This uses the system's **DEFAULT** shell. I.e. this might be `cmd.exe`, `powershell.exe`, or `COMMAND.COM` on Windows-based nodes, or `/bin/bash`, `/bin/ash`, or even just `/bin/sh` on *nix nodes.
 
