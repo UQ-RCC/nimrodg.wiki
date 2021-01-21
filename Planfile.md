@@ -268,6 +268,7 @@ For each variable declaration, an environment variable with be created with the 
 | ---------------- | -------------------------------------------------------- | ------------- | ------------------------------------ |
 | NIMROD_EXPNAME   | The name of the current experiment.                      |               | exp1                                 |
 | NIMROD_JOBUUID   | The UUID of the current job attempt.                     |               | 96c0e1fa-866e-40dd-b948-39cd833640cc |
+| NIMROD_TXURI     | The file transfer root URI.                              |               | sftp://user@hpc.uni.com/home/user    |
 | NIMROD_JOBINDEX  | The index of the job. Starts at 1.                       | `$jobindex`   | 1                                    |
 | NIMROD_VAR\__x_  | The value of the variable (parameter) with the name `x`. | `$x`          | value-x-0                            |
 | NIMROD_VAR\__y_  | The value of the variable (parameter) with the name `y`. | `$y`          | value-y-0                            |
